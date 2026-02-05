@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI; // important pour Button
 
 public class UIManager : MonoBehaviour
@@ -33,6 +33,16 @@ public class UIManager : MonoBehaviour
 
         takeButton.gameObject.SetActive(hut.cubes > 0);
         dropButton.gameObject.SetActive(Player.Instance.carriedCubes > 0);
+
+        Renderer rend = hut.GetComponent<Renderer>();
+        if (rend != null)
+        {
+            if (hut.cubes == 0)
+                rend.material.color = Color.white; // vide → blanc
+            else
+                rend.material.color = Color.red;
+        }
+
     }
 
     public void Close()
