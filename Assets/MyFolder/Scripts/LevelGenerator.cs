@@ -35,7 +35,7 @@ public class LevelGenerator : MonoBehaviour
             float sizeX = tileRenderer.bounds.size.x;
             float sizeZ = tileRenderer.bounds.size.z;
 
-            // Formule mathématique pour hexagones "Pointy Top"
+            //"Pointy Top"
             xSpacing = sizeX;
             zSpacing = sizeZ * 0.75f;
         }
@@ -55,17 +55,14 @@ public class LevelGenerator : MonoBehaviour
                 GameObject tileGO = Instantiate(tilePrefab, CalculateHexPosition(x, y), Quaternion.identity, transform);
                 tileGO.name = $"Tile_{x}_{y}";
 
-                // 1. Déterminer le type
                 TileType assignedType = GetRandomTileType();
 
-                // 2. Assigner au script Tile
                 Tile tileScript = tileGO.GetComponent<Tile>();
                 if (tileScript != null)
                 {
                     tileScript.type = assignedType;
                 }
 
-                // 3. Appliquer le bon matériau selon le type
                 Renderer rend = tileGO.GetComponent<Renderer>();
                 if (rend != null)
                 {
@@ -78,7 +75,6 @@ public class LevelGenerator : MonoBehaviour
     Vector3 CalculateHexPosition(int x, int y)
     {
         float xPos = x * xSpacing;
-        // Décalage horizontal pour une ligne sur deux
         if (y % 2 == 1) xPos += xSpacing / 2f;
 
         float zPos = y * zSpacing;
@@ -91,7 +87,7 @@ public class LevelGenerator : MonoBehaviour
         for (int i = 0; i < 2; i++)
         {
             Vector3 pos = CalculateHexPosition(Random.Range(0, width), Random.Range(0, height));
-            // On lève un peu la hutte (0.2f) pour éviter qu'elle ne traverse le sol
+            //  je lève un peu la hut pour éviter qu'elle ne traverse le sol
             GameObject hut = Instantiate(hutPrefab, pos + Vector3.up * hup, Quaternion.identity);
 
             Hut hScript = hut.GetComponent<Hut>();

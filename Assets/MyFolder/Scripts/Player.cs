@@ -16,8 +16,14 @@ public class Player : MonoBehaviour
 
     public Hut currentHut;
 
+    public GameObject cubePrefab;
+    public Transform cubeHolder;
+    List<GameObject> visualCubes = new List<GameObject>();
+
     private List<Tile> currentPath = null;
     private int currentPathIndex = 0;
+
+
 
 
 
@@ -36,7 +42,6 @@ public class Player : MonoBehaviour
     }
 
 
-    // Update is called once per frame
     void Update()
     {
         //Move();
@@ -56,6 +61,34 @@ public class Player : MonoBehaviour
         }
         return null;
     }
+
+    public void RefreshCubes()
+    {
+        // Supprime anciens
+        foreach (var c in visualCubes)
+            Destroy(c);
+
+        visualCubes.Clear();
+
+        for (int i = 0; i < carriedCubes; i++)
+        {
+            GameObject c = Instantiate(cubePrefab, cubeHolder);
+            float angle = i * Mathf.PI * 2f / carriedCubes;
+            c.transform.localPosition = new Vector3(Mathf.Cos(angle), 0.5f, Mathf.Sin(angle));
+            visualCubes.Add(c);
+        }
+    }
+
+    void LateUpdate()
+    {
+        // Rotation continue des cubes autour du joueur
+        for (int i = 0; i < visualCubes.Count; i++)
+        {
+            float angle = Time.time * 2f + i * Mathf.PI * 2f / visualCubes.Count;
+            visualCubes[i].transform.localPosition = new Vector3(Mathf.Cos(angle), 0.5f, Mathf.Sin(angle));
+        }
+    }
+
     void HandleClick()
     {
         if (Input.GetMouseButtonDown(0))
@@ -68,7 +101,6 @@ public class Player : MonoBehaviour
 
             if (Physics.Raycast(ray, out RaycastHit hit))
             {
-                // 1️⃣ Vérifier hut d'abord
                 Hut hut = hit.collider.GetComponent<Hut>();
                 if (hut != null)
                 {
@@ -82,7 +114,6 @@ public class Player : MonoBehaviour
                     }
                 }
 
-                // 2️⃣ Sinon, vérifier tile
 
                 //Tile tile = hit.collider.GetComponent<Tile>();
 
@@ -123,7 +154,6 @@ public class Player : MonoBehaviour
 
         float speed = BaseSpeed;
 
-        // ===== TILE SOUS LE JOUEUR =====
         Vector3 groundCheckPos = transform.position + Vector3.down * 0.6f;
         Collider[] hits = Physics.OverlapSphere(groundCheckPos, 0.3f);
 
@@ -149,7 +179,6 @@ public class Player : MonoBehaviour
                 case TileType.Ice: break; // inertie plus bas
             }
 
-            // 🏔 Mountain directionnelle
             if (currentTile.type == TileType.Mountain)
             {
                 Vector3 tileCenter = currentTile.transform.position;
@@ -159,12 +188,12 @@ public class Player : MonoBehaviour
                 if (dot > 0)
                 {
                     speed *= 0.7f; // montée
-                    Debug.Log("MOUNTAIN → montée lente");
+                    Debug.Log("MOUNTAIN montée lente");
                 }
                 else
                 {
                     speed *= 1.2f; // descente
-                    Debug.Log("MOUNTAIN → descente rapide");
+                    Debug.Log("MOUNTAIN descente rapide");
                 }
             }
         }
@@ -181,7 +210,7 @@ public class Player : MonoBehaviour
             Tile t = col.GetComponent<Tile>();
             if (t != null && t.type == TileType.Water)
             {
-                Debug.Log("EAU DEVANT → MOUVEMENT BLOQUÉ");
+                Debug.Log("EAU DEVANT MOUVEMENT BLOQUÉ");
                 Velocity = Vector3.zero;
                 return;
             }
@@ -203,7 +232,7 @@ public class Player : MonoBehaviour
     void MoveAlongPath()
     {
         if (currentPath == null || currentPathIndex >= currentPath.Count)
-            return; // rien à faire
+            return; 
 
         Tile nextTile = currentPath[currentPathIndex];
         Vector3 targetPos = nextTile.transform.position + Vector3.up * 0.5f;
@@ -213,13 +242,13 @@ public class Player : MonoBehaviour
 
         if (direction.magnitude < 0.1f)
         {
-            currentPathIndex++; // on passe à la tile suivante
+            currentPathIndex++; 
             return;
         }
 
         float speed = BaseSpeed;
 
-        // Effet du terrain
+      
         switch (nextTile.type)
         {
             case TileType.Forest: speed *= 0.75f; break;
@@ -233,7 +262,7 @@ public class Player : MonoBehaviour
             case TileType.Ice: speed *= 1.05f; break; // inertie légère
         }
 
-        // Movement
+        
         Vector3 desired = direction.normalized * speed;
 
         // Glace

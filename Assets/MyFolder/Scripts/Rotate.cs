@@ -6,7 +6,7 @@ public class RotateText3D : MonoBehaviour
 
     void Update()
     {
-        // Rotate around local axes
+    
         transform.Rotate(rotationSpeed * Time.deltaTime);
     }
 }

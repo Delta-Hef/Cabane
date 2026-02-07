@@ -26,17 +26,17 @@ public class CameraFollows : MonoBehaviour
         HandleRotation();
         HandleZoom();
 
-        // Calculer position finale
+        // position finale
         Vector3 rotatedOffset = Quaternion.Euler(pitch, yaw, 0) * Vector3.forward * offset.magnitude;
         Vector3 desiredPosition = target.position - rotatedOffset + Vector3.up * offset.y;
 
         transform.position = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed * Time.deltaTime);
-        transform.LookAt(target.position + Vector3.up * 1f); // regarde légèrement au-dessus du joueur
+        transform.LookAt(target.position + Vector3.up * 1f); // regarde légèrement au-dessus du player
     }
 
     void HandleRotation()
     {
-        if (Input.GetMouseButton(1)) // clic droit
+        if (Input.GetMouseButton(1)) 
         {
             yaw += Input.GetAxis("Mouse X") * rotateSpeed;
             pitch -= Input.GetAxis("Mouse Y") * rotateSpeed;

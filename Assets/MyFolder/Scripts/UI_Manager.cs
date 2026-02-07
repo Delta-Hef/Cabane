@@ -1,5 +1,7 @@
 ﻿using UnityEngine;
-using UnityEngine.UI; // important pour Button
+using TMPro;
+using UnityEngine.UI; 
+
 
 public class UIManager : MonoBehaviour
 {
@@ -9,6 +11,10 @@ public class UIManager : MonoBehaviour
     public Button takeButton;
     public Button dropButton;
     public Button closeButton;
+    public TMP_Text legendText;
+    public TMP_Text playerCubeText;
+
+
 
     Hut currentHut;
 
@@ -16,7 +22,6 @@ public class UIManager : MonoBehaviour
     {
         Instance = this;
 
-        // Attacher directement les fonctions aux boutons
         if (takeButton != null)
             takeButton.onClick.AddListener(Take);
 
@@ -25,6 +30,13 @@ public class UIManager : MonoBehaviour
         if (closeButton != null)
             closeButton.onClick.AddListener(Close);
     }
+
+    void Start()
+    {
+        //legendText.text = "<color=#FFFFF>■</color> Cabane blanche = vide < color =#FF0000>■</color> Cabane rouge = contient des cubes";
+        UpdatePlayerUI();
+    }
+
 
     public void OpenHut(Hut hut)
     {
@@ -38,12 +50,20 @@ public class UIManager : MonoBehaviour
         if (rend != null)
         {
             if (hut.cubes == 0)
-                rend.material.color = Color.white; // vide → blanc
+                rend.material.color = Color.white; 
             else
                 rend.material.color = Color.red;
         }
 
+        UpdatePlayerUI();
+
     }
+
+    void UpdatePlayerUI()
+    {
+        playerCubeText.text = "Cubes : " + Player.Instance.carriedCubes;
+    }
+
 
     public void Close()
     {
@@ -56,7 +76,10 @@ public class UIManager : MonoBehaviour
         {
             currentHut.cubes--;
             Player.Instance.carriedCubes++;
+            UpdatePlayerUI();
             OpenHut(currentHut);
+            Player.Instance.RefreshCubes();
+
         }
     }
 
@@ -66,7 +89,10 @@ public class UIManager : MonoBehaviour
         {
             Player.Instance.carriedCubes--;
             currentHut.cubes++;
+            UpdatePlayerUI();
             OpenHut(currentHut);
+            Player.Instance.RefreshCubes();
+
         }
     }
 }
